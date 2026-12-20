@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Report Card — {{ student.name }}</title>
+<style>{{ theme_css|safe }}</style>
+</head>
+<body>
+<div class="card">
+    <table class="head">
+        <tr>
+            <td class="logo-cell">{% if school.logo %}<img src="{{ school.logo }}" alt="School logo">{% endif %}</td>
+            <td class="school-cell">
+                <div class="sname">{{ school.name }}</div>
+                {% if school.campus %}<div class="scampus">{{ school.campus }}</div>{% endif %}
+                {% if school.address %}<div class="ssmall">{{ school.address }}</div>{% endif %}
+                {% if school.phone %}<div class="ssmall">Phone: {{ school.phone }}</div>{% endif %}
+            </td>
+            <td class="logo-cell"></td>
+        </tr>
+    </table>
+    <div class="title">STUDENT REPORT CARD</div>
+    <div class="meta">{{ meta.academic_year }} &nbsp;&middot;&nbsp; {{ meta.term }}</div>
+    <div class="pad">
+        <table class="info">
+            <tr>
+                <td class="k">Student Name</td><td class="v">{{ student.name }}</td>
+                <td class="k">Roll No</td><td class="v">{{ student.roll_no }}</td>
+            </tr>
+            <tr>
+                <td class="k">Father Name</td><td class="v">{{ student.father_name }}</td>
+                <td class="k">Class</td>
+                <td class="v">{{ student.class_name }}{% if options.show_section and student.section %} — {{ student.section }}{% endif %}</td>
+            </tr>
+        </table>
+        <table class="marks">
+            <thead><tr><th class="subject-col">Subject</th><th>Maximum</th><th>Obtained</th><th>Percentage</th><th>Grade</th></tr></thead>
+            <tbody>
+                {% for s in student.subjects %}
+                <tr>
+                    <td>{{ s.name }}</td>
+                    {% if s.status == 'grade_only' %}
+                        <td class="center">—</td>
+                        <td class="center">{{ s.raw if s.raw else '—' }}</td>
+                        <td class="center">—</td>
+                        <td class="center">{{ s.raw if s.raw else '—' }}</td>
+                    {% else %}
+                        <td class="center">{{ '%g'|format(s.maximum) }}</td>
+                        <td class="center">
+                            {%- if s.status == 'absent' -%}A
+                            {%- elif s.status == 'skip' -%}—
+                            {%- elif s.obtained is not none -%}{{ '%g'|format(s.obtained) }}
+                            {%- elif s.status == 'invalid' -%}{{ s.raw }}
+                            {%- else -%}—
+                            {%- endif -%}
+                        </td>
+                        <td class="center">{% if s.percentage is not none %}{{ '%.2f'|format(s.percentage) }}%{% else %}—{% endif %}</td>
+                        <td class="center">{{ s.grade }}</td>
+                    {% endif %}
+                </tr>
+                {% endfor %}
+                <tr class="total">
+                    <td>TOTAL</td>
+                    <td class="center">{{ '%g'|format(student.total_maximum) }}</td>
+                    <td class="center">{{ '%g'|format(student.total_obtained) }}</td>
+                    <td class="center">{{ '%.2f'|format(student.percentage) }}%</td>
+                    <td class="center">{{ student.grade }}</td>
+                </tr>
+            </tbody>
+        </table>
+        <table class="summary">
+            <tr>
+                <td><span class="v">{{ '%.2f'|format(student.percentage) }}%</span><span class="l">Percentage</span></td>
+                <td><span class="v">{{ student.grade }}</span><span class="l">Grade</span></td>
+                {% if options.show_position %}<td><span class="v">{{ student.position }}</span><span class="l">Position in Class</span></td>{% endif %}
+                <td><span class="v">{{ student.result }}</span><span class="l">Result</span></td>
+            </tr>
+        </table>
+        <div class="remarks"><b>Teacher Remarks:</b> {{ student.remarks }}</div>
+        <table class="sign">
+            <tr><td><div class="line"></div></td><td><div class="line"></div></td><td><div class="line"></div></td></tr>
+            <tr><td>Class Teacher</td><td>Principal</td><td>Parent / Guardian</td></tr>
+        </table>
+        <div class="footnote">Generated on {{ meta.generated_on }}</div>
+    </div>
+</div>
+</body>
+</html>

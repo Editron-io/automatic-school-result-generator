@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Settings — Result Generator{% endblock %}
+{% block content %}
+<form method="POST" action="{{ url_for('settings_page') }}" enctype="multipart/form-data">
+    <div class="card">
+        <h1>School details</h1>
+        <div class="grid">
+            <div><label for="school_name">School name</label><input type="text" id="school_name" name="school_name" value="{{ settings.school_name }}"></div>
+            <div><label for="campus_name">Campus</label><input type="text" id="campus_name" name="campus_name" value="{{ settings.campus_name }}"></div>
+            <div><label for="school_phone">Phone</label><input type="text" id="school_phone" name="school_phone" value="{{ settings.school_phone }}"></div>
+            <div><label for="academic_year">Default academic year</label><input type="text" id="academic_year" name="academic_year" value="{{ settings.academic_year }}"></div>
+        </div>
+        <label for="school_address">Address</label>
+        <input type="text" id="school_address" name="school_address" value="{{ settings.school_address }}">
+        <label for="logo">School logo</label>
+        <input type="file" id="logo" name="logo" accept=".png,.jpg,.jpeg,.gif,.webp">
+        <p class="hint">
+            {% if settings.logo %}Current logo: <code>{{ settings.logo }}</code>{% else %}No logo uploaded.{% endif %}
+            Use <code>{{ '{{ school.logo }}' }}</code> in your template.
+        </p>
+    </div>
+    <div class="card">
+        <h2>Grading</h2>
+        <div class="grid">
+            <div><label for="max_marks_per_subject">Default max marks per subject</label><input type="number" id="max_marks_per_subject" name="max_marks_per_subject" min="1" value="{{ settings.max_marks_per_subject }}"></div>
+            <div><label for="pass_percentage">Pass percentage</label><input type="number" id="pass_percentage" name="pass_percentage" min="0" max="100" step="0.5" value="{{ settings.pass_percentage }}"></div>
+        </div>
+        <label for="grade_rules">Grade rules (one per line: minimum % then grade)</label>
+        <textarea id="grade_rules" name="grade_rules" rows="8" spellcheck="false">{{ rules_text }}</textarea>
+        <p class="hint">Example: <code>90 A+</code> means 90% and above is A+.</p>
+    </div>
+    <div class="card">
+        <h2>Output</h2>
+        <label class="check"><input type="checkbox" name="show_position" {% if settings.show_position %}checked{% endif %}> Show class position on report cards</label>
+        <label class="check"><input type="checkbox" name="show_section" {% if settings.show_section %}checked{% endif %}> Show section (e.g. "Ist term", "Tracing") next to the class</label>
+        <label for="nonnumeric_mode">Default treatment of <code>_</code>, <code>-</code>, <code>A</code> in marks</label>
+        <select id="nonnumeric_mode" name="nonnumeric_mode">
+            <option value="absent" {% if settings.nonnumeric_mode != 'skip' %}selected{% endif %}>Absent — show "A"</option>
+            <option value="skip" {% if settings.nonnumeric_mode == 'skip' %}selected{% endif %}>Skip — show "—"</option>
+        </select>
+        <p class="hint">You can override this per batch on the mapping screen.</p>
+        <label for="pdf_engine">PDF engine</label>
+        <select id="pdf_engine" name="pdf_engine">
+            {% for engine in ['auto', 'xhtml2pdf', 'weasyprint'] %}
+                <option value="{{ engine }}" {% if settings.pdf_engine == engine %}selected{% endif %}>{{ engine }}</option>
+            {% endfor %}
+        </select>
+        <p class="hint"><code>auto</code> uses WeasyPrint when installed, otherwise xhtml2pdf.</p>
+        <button type="submit" class="primary">Save settings</button>
+    </div>
+</form>
+<div class="card">
+    <h2>Maintenance</h2>
+    <p class="hint">Settings file: <code>{{ settings_file }}</code></p>
+    <form method="POST" action="{{ url_for('settings_clear') }}">
+        <button type="submit" class="danger">Delete all uploads and generated outputs</button>
+        <p class="hint">Settings and saved mappings are kept.</p>
+    </form>
+</div>
+{% endblock %}

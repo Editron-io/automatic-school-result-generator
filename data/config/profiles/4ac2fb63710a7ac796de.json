@@ -1,0 +1,62 @@
+{
+  "Class 5": {
+    "roll": 1,
+    "name": 2,
+    "father": 3,
+    "class": 4,
+    "section": 5,
+    "remarks": 6,
+    "subjects": [
+      {
+        "col": 7,
+        "name": "English",
+        "max": 100
+      },
+      {
+        "col": 8,
+        "name": "Mathematics",
+        "max": 100
+      },
+      {
+        "col": 9,
+        "name": "Science",
+        "max": 100
+      },
+      {
+        "col": 10,
+        "name": "Urdu",
+        "max": 100
+      },
+      {
+        "col": 11,
+        "name": "Islamiat",
+        "max": 100
+      },
+      {
+        "col": 12,
+        "name": "Social Studies",
+        "max": 100
+      },
+      {
+        "col": 13,
+        "name": "Computer",
+        "max": 100
+      },
+      {
+        "col": 14,
+        "name": "General Knowledge",
+        "max": 100
+      },
+      {
+        "col": 15,
+        "name": "Physical Education",
+        "max": 100
+      },
+      {
+        "col": 16,
+        "name": "Sindhi",
+        "max": 100
+      }
+    ]
+  }
+}

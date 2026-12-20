@@ -1,0 +1,13 @@
+Flask (The web framework)
+
+openpyxl (Reads .xlsx Excel files)
+
+xlrd (Reads older .xls Excel files)
+
+python-docx (Generates Word documents)
+
+htmldocx (Converts the HTML template into Word)
+
+beautifulsoup4 (Required by htmldocx)
+
+xhtml2pdf (Converts HTML to PDF)

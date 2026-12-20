@@ -1,0 +1,95 @@
+{
+  "Prep Annual Result 2026": {
+    "roll": 0,
+    "name": 1,
+    "father": 2,
+    "class": null,
+    "section": null,
+    "remarks": null,
+    "total_max": 14,
+    "total_obtained": 15,
+    "subjects": [
+      {
+        "col": 3,
+        "name": "Eng/D",
+        "max": 30,
+        "grade_only": false
+      },
+      {
+        "col": 4,
+        "name": "Urd/D",
+        "max": 30,
+        "grade_only": false
+      },
+      {
+        "col": 5,
+        "name": "Eng",
+        "max": 50,
+        "grade_only": false
+      },
+      {
+        "col": 6,
+        "name": "Urdu",
+        "max": 50,
+        "grade_only": false
+      },
+      {
+        "col": 7,
+        "name": "Art",
+        "max": 30,
+        "grade_only": false
+      },
+      {
+        "col": 8,
+        "name": "Rhy",
+        "max": 10,
+        "grade_only": false
+      },
+      {
+        "col": 9,
+        "name": "Poem",
+        "max": 10,
+        "grade_only": false
+      },
+      {
+        "col": 10,
+        "name": "Math",
+        "max": 50,
+        "grade_only": false
+      },
+      {
+        "col": 11,
+        "name": "Comp",
+        "max": 45,
+        "grade_only": false
+      },
+      {
+        "col": 12,
+        "name": "ISL",
+        "max": 40,
+        "grade_only": false
+      },
+      {
+        "col": 13,
+        "name": "G.K",
+        "max": 10,
+        "grade_only": false
+      }
+    ]
+  },
+  "Reading Notes": {
+    "roll": null,
+    "name": null,
+    "father": null,
+    "class": null,
+    "section": null,
+    "remarks": null,
+    "total_max": null,
+    "total_obtained": 0,
+    "subjects": []
+  },
+  "_class_labels": {
+    "Prep Annual Result 2026": "Prep",
+    "Reading Notes": "Reading Notes"
+  }
+}

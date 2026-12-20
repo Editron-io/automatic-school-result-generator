@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Report Card — {{ student.name }}</title>
+<style>{{ theme_css|safe }}</style>
+</head>
+<body>
+<div class="sheet">
+    <table class="banner">
+        <tr>
+            <td class="banner-logo">{% if school.logo %}<img src="{{ school.logo }}" alt="Logo">{% endif %}</td>
+            <td class="banner-text">
+                <div class="b-name">{{ school.name }}</div>
+                <div class="b-sub">{{ school.campus }}</div>
+                {% if school.phone %}<div class="b-sub">{{ school.phone }}</div>{% endif %}
+            </td>
+            <td class="banner-tag">
+                <span class="pill">REPORT CARD</span>
+                <div class="b-year">{{ meta.academic_year }}</div>
+                <div class="b-term">{{ meta.term }}</div>
+            </td>
+        </tr>
+    </table>
+
+    <table class="who">
+        <tr>
+            <td><span class="lbl">Student</span><span class="val">{{ student.name }}</span></td>
+            <td><span class="lbl">Roll No</span><span class="val">{{ student.roll_no }}</span></td>
+            <td><span class="lbl">Class</span><span class="val">{{ student.class_name }}{% if options.show_section and student.section %} / {{ student.section }}{% endif %}</span></td>
+        </tr>
+        <tr>
+            <td colspan="2"><span class="lbl">Father Name</span><span class="val">{{ student.father_name }}</span></td>
+            <td><span class="lbl">Result</span><span class="val">{{ student.result }}</span></td>
+        </tr>
+    </table>
+
+    <table class="m">
+        <thead><tr><th class="left">Subject</th><th>Max</th><th>Obtained</th><th>%</th><th>Grade</th></tr></thead>
+        <tbody>
+            {% for s in student.subjects %}
+            <tr>
+                <td class="left">{{ s.name }}</td>
+                {% if s.status == 'grade_only' %}
+                    <td class="c">—</td>
+                    <td class="c">{{ s.raw if s.raw else '—' }}</td>
+                    <td class="c">—</td>
+                    <td class="c">{{ s.raw if s.raw else '—' }}</td>
+                {% else %}
+                    <td class="c">{{ '%g'|format(s.maximum) }}</td>
+                    <td class="c">
+                        {%- if s.status == 'absent' -%}A
+                        {%- elif s.status == 'skip' -%}—
+                        {%- elif s.obtained is not none -%}{{ '%g'|format(s.obtained) }}
+                        {%- elif s.status == 'invalid' -%}{{ s.raw }}
+                        {%- else -%}—
+                        {%- endif -%}
+                    </td>
+                    <td class="c">{% if s.percentage is not none %}{{ '%.2f'|format(s.percentage) }}{% else %}—{% endif %}</td>
+                    <td class="c">{{ s.grade }}</td>
+                {% endif %}
+            </tr>
+            {% endfor %}
+            <tr class="sum">
+                <td class="left">Total</td>
+                <td class="c">{{ '%g'|format(student.total_maximum) }}</td>
+                <td class="c">{{ '%g'|format(student.total_obtained) }}</td>
+                <td class="c">{{ '%.2f'|format(student.percentage) }}</td>
+                <td class="c">{{ student.grade }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <table class="kpis">
+        <tr>
+            <td><div class="kpi-v">{{ '%.2f'|format(student.percentage) }}%</div><div class="kpi-l">Percentage</div></td>
+            <td><div class="kpi-v">{{ student.grade }}</div><div class="kpi-l">Overall Grade</div></td>
+            {% if options.show_position %}<td><div class="kpi-v">{{ student.position }}</div><div class="kpi-l">Class Position</div></td>{% endif %}
+        </tr>
+    </table>
+
+    <div class="note">
+        <span class="lbl">Teacher Remarks</span>
+        <div class="note-body">{{ student.remarks }}</div>
+    </div>
+
+    <table class="sig">
+        <tr>
+            <td><div class="sig-line"></div>Class Teacher</td>
+            <td><div class="sig-line"></div>Principal</td>
+            <td><div class="sig-line"></div>Parent / Guardian</td>
+        </tr>
+    </table>
+
+    <div class="stamp">Generated {{ meta.generated_on }}</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Report cards ready{% endblock %}
+{% block content %}
+<div class="card">
+    <h1>Report cards ready</h1>
+    <div class="flash success">
+        Generated <strong>{{ total_students }}</strong> report card(s)
+        across <strong>{{ total_classes }}</strong> class(es)
+        as {{ format_label|default(output_format|upper) }} for {{ academic_year }} — {{ term }}.
+        {% if total_files and total_files != total_students %}
+            <br><span class="hint">{{ total_files }} file(s) in total (PDF and Word twins).</span>
+        {% endif %}
+    </div>
+    <a class="button primary block" href="{{ url_for('download', path=zip_path) }}">Download ZIP (all report cards)</a>
+    <p class="hint">The ZIP contains one folder per class, one file per student, and a <code>_summary.csv</code>.</p>
+</div>
+{% if warnings %}
+<div class="card">
+    <div class="flash warn">
+        <strong>Notes from validation:</strong>
+        <ul>{% for item in warnings %}<li>{{ item }}</li>{% endfor %}</ul>
+    </div>
+</div>
+{% endif %}
+<div class="card">
+    <a class="button" href="{{ url_for('index') }}">Generate another batch</a>
+</div>
+{% endblock %}

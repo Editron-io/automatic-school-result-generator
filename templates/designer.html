@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block title %}Designer — Result Generator{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>Report card designer</h1>
+    <p class="muted">
+        Edit the HTML and CSS, preview with a sample student, then save. No code
+        changes needed — the saved design is used for every new batch.
+    </p>
+
+    <form method="GET" action="{{ url_for('designer') }}" class="inline-form">
+        <label for="template_select">Load Design</label>
+        <select id="template_select" name="template" onchange="this.form.submit()">
+            {% for name in templates %}
+                <option value="{{ name }}" {% if name == selected %}selected{% endif %}>
+                    {{ name }}{% if name == active %} (active){% endif %}
+                </option>
+            {% endfor %}
+        </select>
+        <noscript><button type="submit">Load</button></noscript>
+    </form>
+
+    {% if selected != active %}
+    <form method="POST" action="{{ url_for('designer_activate') }}" style="margin-top: 10px;">
+        <input type="hidden" name="template" value="{{ selected }}">
+        <button type="submit" class="small">Make "{{ selected }}" the active design without saving</button>
+    </form>
+    {% endif %}
+</div>
+
+<div class="designer-grid">
+    <div class="card">
+        <h2>HTML template</h2>
+        <textarea id="template_html" spellcheck="false">{{ template_html }}</textarea>
+    </div>
+
+    <div class="card">
+        <h2>CSS</h2>
+        <textarea id="theme_css" spellcheck="false">{{ theme_css }}</textarea>
+    </div>
+
+    <div class="card preview-card">
+        <h2>Live preview</h2>
+        <div class="preview-toolbar">
+            <button type="button" id="refreshBtn" class="small">Refresh preview</button>
+            <span class="hint" id="previewStatus">A4 page, sample student</span>
+        </div>
+        <iframe id="previewFrame" title="Report card preview"></iframe>
+    </div>
+</div>
+
+<div class="card">
+    <form method="POST" action="{{ url_for('designer_save') }}" id="saveForm">
+        <input type="hidden" name="template_html" id="save_html">
+        <input type="hidden" name="theme_css" id="save_css">
+        
+        <div class="inline-form" style="align-items: flex-end; margin-top: 0;">
+            <div>
+                <label for="save_name" style="margin-top: 0;">Design Name</label>
+                <input type="text" id="save_name" name="template" value="{{ selected }}" style="width: 250px;">
+            </div>
+            <button type="submit" class="primary" style="margin-top: 0;">Save & Activate</button>
+        </div>
+        
+        <p class="hint" style="margin-top: 12px;">
+            Keep the name as <strong>{{ selected }}</strong> to overwrite this design.<br>
+            <b>To save as a new file:</b> Type a new name (e.g., <code>classic_v2</code> or <code>my_design</code>). 
+            This will create a new copy and leave the original untouched.
+        </p>
+    </form>
+
+    <details style="margin-top: 20px;">
+        <summary>Template variables reference</summary>
+        <pre class="code-help">school.name, school.campus, school.address, school.phone, school.logo
+meta.academic_year, meta.term, meta.generated_on
+
+student.name, student.roll_no, student.father_name
+student.class_name, student.section, student.remarks
+
+student.subjects        loop: s.name, s.obtained, s.maximum,
+                              s.percentage, s.grade, s.pass
+
+student.total_obtained, student.total_maximum
+student.percentage, student.grade, student.position, student.result
+
+options.show_position, options.show_section
+
+theme_css               use as: &lt;style&gt;{{ '{{ theme_css|safe }}' }}&lt;/style&gt;</pre>
+    </details>
+</div>
+
+<script>
+(function () {
+    var htmlArea = document.getElementById('template_html');
+    var cssArea = document.getElementById('theme_css');
+    var frame = document.getElementById('previewFrame');
+    var status = document.getElementById('previewStatus');
+    var timer = null;
+
+    function refresh() {
+        status.textContent = 'Rendering…';
+        var body = new URLSearchParams();
+        body.set('template_html', htmlArea.value);
+        body.set('theme_css', cssArea.value);
+
+        fetch('{{ url_for("preview") }}', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+            body: body.toString()
+        })
+        .then(function (response) { return response.text(); })
+        .then(function (html) {
+            frame.srcdoc = html;
+            status.textContent = 'Preview updated';
+        })
+        .catch(function () {
+            status.textContent = 'Preview failed';
+        });
+    }
+
+    function schedule() {
+        clearTimeout(timer);
+        timer = setTimeout(refresh, 700);
+    }
+
+    htmlArea.addEventListener('input', schedule);
+    cssArea.addEventListener('input', schedule);
+    document.getElementById('refreshBtn').addEventListener('click', refresh);
+
+    document.getElementById('saveForm').addEventListener('submit', function () {
+        document.getElementById('save_html').value = htmlArea.value;
+        document.getElementById('save_css').value = cssArea.value;
+    });
+
+    refresh();
+})();
+</script>
+{% endblock %}

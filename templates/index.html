@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}New batch — Result Generator{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>Generate report cards</h1>
+    <p class="muted">
+        Upload the marks file. Any layout is accepted — you confirm the columns
+        on the next screen, and the app remembers that layout for next time.
+    </p>
+
+    <form method="POST" action="{{ url_for('upload') }}" enctype="multipart/form-data">
+        <label for="excel_file">Marks file</label>
+        <input type="file" id="excel_file" name="excel_file"
+               accept=".xlsx,.xlsm,.xls,.csv" required>
+        <p class="hint">
+            Supported: .xlsx, .xlsm, .xls, .csv — multiple sheets are fine.
+            <a href="{{ url_for('sample') }}">Download a sample file</a>
+        </p>
+
+        <button type="submit" class="primary">Continue to column mapping</button>
+    </form>
+</div>
+
+<div class="card">
+    <h2>Current setup</h2>
+    <dl class="facts">
+        <dt>School</dt><dd>{{ settings.school_name }}</dd>
+        <dt>Campus</dt><dd>{{ settings.campus_name }}</dd>
+        <dt>Active design</dt><dd>{{ settings.active_template }}</dd>
+        <dt>PDF engine</dt><dd>{{ settings.pdf_engine }}</dd>
+        <dt>Pass mark</dt><dd>{{ settings.pass_percentage }}%</dd>
+        <dt>Position on card</dt><dd>{{ "Yes" if settings.show_position else "No" }}</dd>
+    </dl>
+    <p class="hint">
+        Change the report card layout at
+        <a href="{{ url_for('designer') }}">Designer</a>; school details and
+        grading at <a href="{{ url_for('settings_page') }}">Settings</a>.
+    </p>
+</div>
+{% endblock %}

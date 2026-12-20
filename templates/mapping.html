@@ -1,0 +1,230 @@
+{% extends "base.html" %}
+{% block title %}Confirm columns — Result Generator{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>Confirm the columns</h1>
+    <p class="muted">
+        File: <strong>{{ original_name }}</strong>
+        {% if matched_profile %}
+            — a saved mapping for this layout was applied automatically.
+        {% endif %}
+    </p>
+    <p class="hint">
+        Set one column to <em>Name</em> at minimum. Everything marked
+        <em>Subject</em> becomes a column on the report card. Set the maximum
+        marks for each subject (default {{ settings.max_marks_per_subject }}).
+        Use <em>Subject (Grade Only)</em> for text-based grading like Handwriting.
+    </p>
+</div>
+
+{% if errors %}
+<div class="card">
+    <div class="flash error">
+        <strong>Fix these before generating:</strong>
+        <ul>
+            {% for item in errors %}<li>{{ item }}</li>{% endfor %}
+        </ul>
+    </div>
+    {% if warnings %}
+        <div class="flash warn">
+            <strong>Notes:</strong>
+            <ul>
+                {% for item in warnings %}<li>{{ item }}</li>{% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+</div>
+{% endif %}
+
+<form method="POST" action="{{ url_for('generate') }}" id="genForm">
+    <input type="hidden" name="mapping" id="mappingInput">
+    <input type="hidden" name="class_labels" id="classLabelsInput">
+
+    {% for sheet in sheets %}
+    <div class="card">
+        <h2>{{ sheet.name }}</h2>
+        <p class="hint">
+            Header detected on row {{ sheet.header_row }}.
+            {{ sheet.roles|length }} column(s).
+        </p>
+
+        <label for="class_label_{{ loop.index }}">Class label on the report card</label>
+        <input type="text" id="class_label_{{ loop.index }}"
+               data-class-label="{{ sheet.name }}"
+               value="{{ class_labels.get(sheet.name, sheet.name) }}">
+        <p class="hint">
+            Students from this sheet appear as this class on their report cards
+            (e.g. “Play Group”, “Nursery”, “Class 5”).
+        </p>
+
+        <table class="map-table">
+            <thead>
+                <tr>
+                    <th>Column</th>
+                    <th>Header</th>
+                    <th>Meaning</th>
+                    <th>Max marks</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for role in sheet.roles %}
+                <tr data-sheet="{{ sheet.name }}" data-col="{{ role.col }}">
+                    <td class="muted">{{ loop.index }}</td>
+                    <td><code>{{ role.subject_name if role.role in ['subject', 'subject_grade_only'] else sheet.headers[role.col] }}</code></td>
+                    <td>
+                        <select class="role-select">
+                            {% set options = [
+                                ('ignore', 'Ignore'),
+                                ('roll', 'Roll No'),
+                                ('name', 'Student Name'),
+                                ('father', 'Father Name'),
+                                ('class', 'Class'),
+                                ('section', 'Section'),
+                                ('remarks', 'Remarks'),
+                                ('total_max', 'Total Max'),
+                                ('total_obtained', 'Total Obtained'),
+                                ('subject', 'Subject'),
+                                ('subject_grade_only', 'Subject (Grade Only)')
+                            ] %}
+                            {% for value, label in options %}
+                                <option value="{{ value }}"
+                                    {% if role.role == value %}selected{% endif %}>
+                                    {{ label }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </td>
+                    <td>
+                        <input type="number" class="max-input" min="1" step="any"
+                               value="{{ role.max or settings.max_marks_per_subject }}"
+                               {% if role.role != 'subject' %}disabled{% endif %}>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+
+        <details class="sample">
+            <summary>Preview the first rows</summary>
+            <div class="scroll">
+                <table class="preview-table">
+                    <thead>
+                        <tr>
+                            {% for header in sheet.headers %}<th>{{ header }}</th>{% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in sheet.sample %}
+                        <tr>
+                            {% for cell in row %}<td>{{ cell }}</td>{% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </details>
+    </div>
+    {% endfor %}
+
+    <div class="card">
+        <h2>Output options</h2>
+
+        <div class="grid">
+            <div>
+                <label for="academic_year">Academic year</label>
+                <input type="text" id="academic_year" name="academic_year"
+                       value="{{ form.academic_year if form else settings.academic_year }}"
+                       required>
+            </div>
+
+            <div>
+                <label for="term">Term / examination</label>
+                <input type="text" id="term" name="term" list="termList"
+                       value="{{ form.term if form else settings.term }}" required>
+                <datalist id="termList">
+                    {% for item in terms %}<option value="{{ item }}">{% endfor %}
+                </datalist>
+                <p class="hint">Type anything — the same text appears on every card.</p>
+            </div>
+
+            <div>
+                <label for="output_format">Format</label>
+                {% set fmt = form.output_format if form else 'pdf' %}
+                <select id="output_format" name="output_format">
+                    <option value="pdf" {% if fmt == 'pdf' %}selected{% endif %}>PDF</option>
+                    <option value="word" {% if fmt == 'word' %}selected{% endif %}>Word (.docx)</option>
+                    <option value="both" {% if fmt == 'both' %}selected{% endif %}>PDF + Word (.docx) — editable copies</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="nonnumeric_mode">Treat <code>_</code>, <code>-</code>, <code>A</code> in marks as</label>
+                {% set nn = form.nonnumeric_mode if form else settings.nonnumeric_mode %}
+                <select id="nonnumeric_mode" name="nonnumeric_mode">
+                    <option value="absent" {% if nn != 'skip' %}selected{% endif %}>Absent (show “A” on the card)</option>
+                    <option value="skip" {% if nn == 'skip' %}selected{% endif %}>Skip (show “—” on the card)</option>
+                </select>
+                <p class="hint">Both options exclude the subject from totals and never block generation.</p>
+            </div>
+        </div>
+
+        <button type="submit" class="primary">Generate report cards</button>
+        <p class="hint">
+            One file per student (or two with “PDF + Word”), grouped into class
+            folders, plus a summary CSV, all bundled into a ZIP.
+        </p>
+    </div>
+</form>
+
+<script>
+(function () {
+    function buildMapping() {
+        var mapping = {};
+        document.querySelectorAll('#genForm tr[data-sheet]').forEach(function (row) {
+            var sheet = row.dataset.sheet;
+            var col = parseInt(row.dataset.col, 10);
+            var select = row.querySelector('.role-select');
+            var maxInput = row.querySelector('.max-input');
+            var headerCell = row.querySelector('code');
+            var role = select.value;
+
+            if (!mapping[sheet]) mapping[sheet] = [];
+
+            mapping[sheet].push({
+                col: col,
+                role: role,
+                subject_name: headerCell ? headerCell.textContent.trim() : ('Subject ' + (col + 1)),
+                max: maxInput ? parseFloat(maxInput.value) || 100 : 100
+            });
+        });
+        return mapping;
+    }
+
+    function buildClassLabels() {
+        var labels = {};
+        document.querySelectorAll('#genForm input[data-class-label]').forEach(function (input) {
+            var key = input.dataset.classLabel;
+            labels[key] = input.value.trim() || key;
+        });
+        return labels;
+    }
+
+    function syncMaxState(select) {
+        var row = select.closest('tr');
+        var maxInput = row.querySelector('.max-input');
+        maxInput.disabled = select.value !== 'subject';
+    }
+
+    document.querySelectorAll('.role-select').forEach(function (select) {
+        select.addEventListener('change', function () { syncMaxState(select); });
+        syncMaxState(select);
+    });
+
+    document.getElementById('genForm').addEventListener('submit', function () {
+        document.getElementById('mappingInput').value = JSON.stringify(buildMapping());
+        document.getElementById('classLabelsInput').value = JSON.stringify(buildClassLabels());
+    });
+})();
+</script>
+{% endblock %}

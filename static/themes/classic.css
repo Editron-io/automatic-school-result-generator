@@ -1,0 +1,195 @@
+@page {
+    size: A4;
+    margin: 12mm;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 10.5px;
+    color: #16233a;
+    background: #ffffff;
+}
+
+.card {
+    border: 1.4px solid #16233a;
+}
+
+.head {
+    width: 100%;
+    border-collapse: collapse;
+    background: #16233a;
+    color: #ffffff;
+}
+
+.head td {
+    padding: 10px 12px;
+    vertical-align: middle;
+}
+
+.logo-cell {
+    width: 74px;
+}
+
+.logo-cell img {
+    max-height: 54px;
+    max-width: 70px;
+}
+
+.sname {
+    font-size: 18px;
+    font-weight: bold;
+    letter-spacing: 0.6px;
+}
+
+.scampus {
+    font-size: 10px;
+    color: #d3dceb;
+    margin-top: 2px;
+}
+
+.ssmall {
+    font-size: 9px;
+    color: #b9c7dc;
+    margin-top: 1px;
+}
+
+.title {
+    text-align: center;
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 1.6px;
+    padding: 9px;
+    background: #eef2f8;
+    border-top: 1px solid #16233a;
+    border-bottom: 1px solid #16233a;
+}
+
+.meta {
+    text-align: center;
+    font-size: 9.5px;
+    color: #41506b;
+    padding: 6px;
+}
+
+.pad {
+    padding: 12px;
+}
+
+table.info {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 10px;
+}
+
+table.info td {
+    border: 1px solid #b9c4d6;
+    padding: 6px 8px;
+}
+
+table.info td.k {
+    background: #f4f7fb;
+    font-weight: bold;
+    width: 17%;
+}
+
+table.marks {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+table.marks th {
+    background: #16233a;
+    color: #ffffff;
+    font-size: 9.5px;
+    padding: 7px 6px;
+    border: 1px solid #16233a;
+    letter-spacing: 0.3px;
+}
+
+table.marks td {
+    border: 1px solid #b9c4d6;
+    padding: 6px 8px;
+}
+
+table.marks .subject-col {
+    text-align: left;
+}
+
+table.marks tr.total td {
+    background: #eef2f8;
+    font-weight: bold;
+}
+
+.center {
+    text-align: center;
+}
+
+table.summary {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+}
+
+table.summary td {
+    border: 1px solid #b9c4d6;
+    padding: 8px 6px;
+    text-align: center;
+}
+
+table.summary .v {
+    display: block;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+table.summary .l {
+    display: block;
+    font-size: 8px;
+    color: #5a6b88;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    margin-top: 2px;
+}
+
+.remarks {
+    margin-top: 10px;
+    border: 1px solid #b9c4d6;
+    padding: 8px 10px;
+    min-height: 42px;
+    font-size: 10px;
+}
+
+.remarks b {
+    color: #16233a;
+}
+
+table.sign {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 42px;
+}
+
+table.sign td {
+    text-align: center;
+    font-size: 9.5px;
+    color: #41506b;
+    width: 33%;
+}
+
+table.sign .line {
+    border-top: 1px solid #41506b;
+    margin: 0 14px 5px 14px;
+    height: 0;
+}
+
+.footnote {
+    text-align: right;
+    font-size: 8px;
+    color: #8a97ad;
+    margin-top: 10px;
+}

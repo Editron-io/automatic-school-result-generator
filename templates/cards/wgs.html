@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+<meta charset="utf-8">
+
+<title>Report Card — {{ student.name }}</title>
+
+<style>{{ theme_css|safe }}</style>
+
+</head>
+
+<body>
+
+
+
+<div class="page-border">
+
+    <!-- Faint watermark of the school logo -->
+
+    <div class="watermark">
+
+        {% if school.logo %}<img src="{{ school.logo }}" alt="">{% endif %}
+
+    </div>
+
+
+
+    <!-- Header section -->
+
+    <table class="header-table">
+
+        <tr>
+
+            <td class="logo-cell">
+
+                {% if school.logo %}<img src="{{ school.logo }}" alt="School Logo">{% endif %}
+
+            </td>
+
+            <td class="title-cell">
+
+                <div class="main-title">Student Progress Report</div>
+
+                <div class="sub-title">{{ school.campus }}</div>
+
+                <div class="sub-title">({{ meta.academic_year }})</div>
+
+            </td>
+
+            <td class="blank-cell"></td>
+
+        </tr>
+
+    </table>
+
+    
+
+    <div class="header-line"></div>
+
+
+
+    <!-- Student Info Grid (4 on Left, 4 on Right) -->
+
+    <table class="info-table">
+
+        <tr>
+
+            <td class="col-left"><b>Student ID: -</b> {{ student.roll_no }}</td>
+
+            <td class="col-right">
+
+                <b>Position: -</b> 
+
+                {% if student.position %}
+
+                    {% set n = student.position %}
+
+                    {% set suffix = 'th' if 11 <= (n % 100) <= 13 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th') %}
+
+                    {{ n }}{{ suffix }}
+
+                {% else %}
+
+                    -
+
+                {% endif %}
+
+            </td>
+
+        </tr>
+
+        <tr>
+
+            <td class="col-left"><b>Name:-</b> {{ student.name }}</td>
+
+            <td class="col-right"><b>Class: -</b> {{ student.class_name }}</td>
+
+        </tr>
+
+        <tr>
+
+            <td class="col-left"><b>Term: -</b> {{ meta.term }}</td>
+
+            <td class="col-right"><b>Percentage:</b> {{ '%.2f'|format(student.percentage) }}%</td>
+
+        </tr>
+
+        <tr>
+
+            <td class="col-left"><b>Marks Obtained: -</b> {{ '%g'|format(student.total_obtained) }}</td>
+
+            <td class="col-right"><b>Total Marks: -</b> {{ '%g'|format(student.total_maximum) }}</td>
+
+        </tr>
+
+    </table>
+
+
+
+    <!-- Marks Table (3 Columns exactly like your Word doc) -->
+
+    <table class="marks">
+
+        <thead>
+
+            <tr>
+
+                <th>Subject</th>
+
+                <th>Total Marks</th>
+
+                <th>Obtained. Marks</th>
+
+            </tr>
+
+        </thead>
+
+        <tbody>
+
+            {% for s in student.subjects %}
+
+            <tr>
+
+                <td>{{ s.name }}</td>
+
+                <td>{{ '%g'|format(s.maximum) }}</td>
+
+                <td>
+
+                    {%- if s.status == 'absent' -%}A
+
+                    {%- elif s.status == 'skip' -%}—
+
+                    {%- elif s.obtained is not none -%}{{ '%g'|format(s.obtained) }}
+
+                    {%- elif s.status == 'invalid' -%}{{ s.raw }}
+
+                    {%- else -%}—
+
+                    {%- endif -%}
+
+                </td>
+
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+
+
+    <!-- Remarks (Blank space as requested) -->
+
+    <div class="remarks">
+
+        <b>General Remarks:</b>
+
+        <div class="remarks-blank"></div>
+
+    </div>
+
+
+
+    <!-- Signatures Left and Right -->
+
+    <table class="signature-table">
+
+        <tr>
+
+            <td class="sig-left"><b>Teacher signature</b></td>
+
+            <td class="sig-right"><b>Principal</b></td>
+
+        </tr>
+
+    </table>
+
+
+
+</div>
+
+</body>
+
+</html>

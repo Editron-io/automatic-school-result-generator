@@ -1,0 +1,101 @@
+{
+  "Sheet1": {
+    "roll": 0,
+    "name": 1,
+    "father": 2,
+    "class": null,
+    "section": null,
+    "remarks": null,
+    "total_max": 3,
+    "total_obtained": 4,
+    "subjects": [
+      {
+        "col": 5,
+        "name": "English Dic",
+        "max": 10,
+        "grade_only": false
+      },
+      {
+        "col": 6,
+        "name": "Eng W",
+        "max": 30,
+        "grade_only": false
+      },
+      {
+        "col": 7,
+        "name": "English P",
+        "max": 10,
+        "grade_only": false
+      },
+      {
+        "col": 8,
+        "name": "English R",
+        "max": 10,
+        "grade_only": false
+      },
+      {
+        "col": 9,
+        "name": "Urdu Dic",
+        "max": 10,
+        "grade_only": false
+      },
+      {
+        "col": 10,
+        "name": "Urdu W",
+        "max": 30,
+        "grade_only": false
+      },
+      {
+        "col": 11,
+        "name": "Urdu R",
+        "max": 10,
+        "grade_only": false
+      },
+      {
+        "col": 12,
+        "name": "Urdu P",
+        "max": 10,
+        "grade_only": false
+      },
+      {
+        "col": 13,
+        "name": "Maths",
+        "max": 30,
+        "grade_only": false
+      },
+      {
+        "col": 14,
+        "name": "Nazra",
+        "max": 10,
+        "grade_only": false
+      },
+      {
+        "col": 15,
+        "name": "G.K",
+        "max": 10,
+        "grade_only": false
+      },
+      {
+        "col": 16,
+        "name": "Islamiyat",
+        "max": 10,
+        "grade_only": false
+      },
+      {
+        "col": 17,
+        "name": "Computer",
+        "max": 100,
+        "grade_only": false
+      },
+      {
+        "col": 18,
+        "name": "Art",
+        "max": 100,
+        "grade_only": false
+      }
+    ]
+  },
+  "_class_labels": {
+    "Sheet1": "Prep"
+  }
+}
